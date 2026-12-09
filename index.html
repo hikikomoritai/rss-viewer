@@ -5,15 +5,12 @@
 <meta charset="UTF-8">
 <title>まとめサイト 最新記事一覧</title>
 <style>
-/* ===========================
-   カラーテーマ定義
-=========================== */
+
 :root {
-  /* デフォルト：ダーク（青系） */
   --bg-color: #121212;
   --card-bg: #1e1e1e;
   --text-color: #e0e0e0;
-  --accent-color: #224a8b;    /* ボタン等のメイン色 */
+  --accent-color: #224a8b;
   --link-color: #90caf9;
   --title-color: #4488ff;
   --border-color: #333;
@@ -22,37 +19,31 @@
   --toast-bg: #333;
 }
 
-/* 緑系テーマ */
 body.theme-green {
   --accent-color: #2e7d32;
   --link-color: #a5d6a7;
   --title-color: #44ff88;
 }
 
-/* 赤系テーマ */
 body.theme-red {
   --accent-color: #8b2222;
   --link-color: #ef9a9a;
   --title-color: #ff4488;
 }
 
-/* ライトモード */
 body.theme-light {
-  --bg-color: #f8f9fa;      /* ほんのりグレーで眩しさを軽減 */
+  --bg-color: #f8f9fa;
   --card-bg: #ffffff;
-  --text-color: #2c3e50;    /* 真っ黒ではなく濃い紺グレーで柔らかく */
-  --accent-color: #3182ce;  /* 清潔感のあるブルー */
+  --text-color: #2c3e50;
+  --accent-color: #3182ce;
   --link-color: #2b6cb0;
-  --title-color: #2d3748;   /* タイトルは落ち着いた色に */
-  --border-color: #e2e8f0;  /* 境界線はより薄く、存在感を抑える */
+  --title-color: #2d3748;
+  --border-color: #e2e8f0;
   --input-bg: #ffffff;
   --input-border: #cbd5e0;
   --toast-bg: #2d3748;
 }
 
-/* ===========================
-   基本テーマ
-=========================== */
 body {
   font-family: sans-serif;
   margin: 20px;
@@ -61,7 +52,6 @@ body {
   transition: background-color 0.3s, color 0.3s;
 }
 
-/* ドラッグ中の拡大鏡/選択防止 */
 .sorting-active {
   user-select: none !important;
   -webkit-user-select: none !important;
@@ -73,9 +63,6 @@ h1 {
   color: var(--text-color);
 }
 
-/* ===========================
-   カード（サイト・設定共通）
-=========================== */
 .site,
 #settingsBox {
   background: var(--card-bg);
@@ -85,9 +72,6 @@ h1 {
   margin-bottom: 20px;
 }
 
-/* ===========================
-   サイトカード
-=========================== */
 .site {
   position: relative;
 }
@@ -125,9 +109,6 @@ span.date {
   color: #aaaaaa;
 }
 
-/* ===========================
-   ボタン
-=========================== */
 button {
   background: var(--accent-color);
   color: white;
@@ -146,7 +127,7 @@ button:active { filter: brightness(0.8); }
   position: absolute;
   top: 10px;
   right: 10px;
-  background: #a12f2f !important; /* 削除はテーマに関わらず赤固定 */
+  background: #a12f2f !important;
   width: 30px;
   height: 30px;
   padding: 0;
@@ -160,13 +141,10 @@ button:active { filter: brightness(0.8); }
 .edit-title {
   padding: 4px 6px;
   font-size: 16px;
-  background: #444; /* グレー系で固定 */
+  background: #444;
   border-radius: 4px;
 }
 
-/* ===========================
-   入力フォーム
-=========================== */
 input,
 select {
   background: var(--input-bg);
@@ -196,16 +174,13 @@ input[type="number"]::-webkit-outer-spin-button {
   margin: 0;
 }
 
-/* ===========================
-   件数スピナー
-=========================== */
 .numberWrapper {
   display: inline-flex;
   align-items: center;
 }
 .errorWrapper {
-  height: auto;   /* ← 高さ固定を解除 */
-  min-height: 32px; /* ← 必要なら最低高さだけ確保 */
+  height: auto;
+  min-height: 32px;
   display: inline-flex;
   align-items: center;
 }
@@ -226,9 +201,6 @@ input[type="number"]::-webkit-outer-spin-button {
   justify-content: center;
 }
 
-/* ===========================
-   並び替えモード
-=========================== */
 #sortList {
   display: flex;
   flex-direction: column;
@@ -266,9 +238,6 @@ input[type="number"]::-webkit-outer-spin-button {
   margin-bottom: 30px;
 }
 
-/* ===========================
-   ドロップエリア
-=========================== */
 .drop-area {
   padding: 20px;
   border: 2px dashed var(--input-border);
@@ -277,10 +246,9 @@ input[type="number"]::-webkit-outer-spin-button {
   max-width: 500px;
   background: var(--card-bg);
   transition: background 0.2s, border-color 0.2s;
-  text-align: center; /* 中央寄せ追加 */
+  text-align: center;
 }
 
-/* ドラッグオーバー時の色も変数化 */
 .drop-area.dragover {
   background: var(--input-bg);
   border-color: var(--accent-color);
@@ -289,14 +257,12 @@ input[type="number"]::-webkit-outer-spin-button {
 .drop-area .zone-title {
   font-size: 1em;
   margin-bottom: 8px;
-  /* 文字色をテーマのメインテキストに合わせる */
   color: var(--text-color); 
   font-weight: bold;
 }
 
 .drop-area .zone-desc {
   font-size: 0.85em;
-  /* 説明文は少し薄くするが、ライトモードでも読める範囲に設定 */
   color: var(--text-color);
   opacity: 0.7;
   margin-top: 6px;
@@ -305,13 +271,10 @@ input[type="number"]::-webkit-outer-spin-button {
 .import-desc {
   margin-top: 5px;
   font-size: 0.9em;
-  /* 枠外の説明文もテーマに追従 */
   color: var(--text-color);
   opacity: 0.6;
 }
-/* ===========================
-   入力欄サイズ
-=========================== */
+
 .siteNameInput {
   width: 200px;
   margin-right: 6px;
@@ -320,9 +283,6 @@ input[type="number"]::-webkit-outer-spin-button {
   width: 420px;
 }
 
-/* ===========================
-   通知（トースト）
-=========================== */
 #toastContainer {
   position: fixed;
   top: 20px;
@@ -346,7 +306,7 @@ input[type="number"]::-webkit-outer-spin-button {
 <body>
 <div id="toastContainer"></div>
 
-<h1>まとめサイト 最新記事一覧</h1>
+<h1>まとめサイト 最新記事一覧（自鯖）</h1>
 <button id="toggleSettings">設定を開く</button>
 
 <div id="settingsBox">
@@ -359,6 +319,13 @@ input[type="number"]::-webkit-outer-spin-button {
         <option value="theme-green">ダーク（緑）</option>
         <option value="theme-red">ダーク（赤）</option>
         <option value="theme-light">ライトモード</option>
+      </select>
+    </label>
+    <label>プロキシバックエンド：
+      <select id="proxyBackendSelect" onchange="changeProxyBackend(this.value)">
+        <option value="auto">自動（自鯖 → Cloudflare）</option>
+        <option value="cloudflare">Cloudflare（Worker）</option>
+        <option value="home">自鯖</option>
       </select>
     </label>
   </div>
@@ -397,7 +364,7 @@ input[type="number"]::-webkit-outer-spin-button {
 <div id="sites" style="margin-top:10px;"></div>
 
 <script>
-// ▼ デフォルトサイト
+
 const defaultSites = [
   { name: "GIGAZINE", rss: "https://gigazine.net/", limit: 10 }
 ];
@@ -411,29 +378,25 @@ function showToast(message, duration = 2000) {
 
   container.appendChild(toast);
 
-  // 指定時間後にフェードアウト
   setTimeout(() => {
     toast.classList.add("fade-out");
 
-    // フェードアウト後に DOM から削除
     setTimeout(() => {
       toast.remove();
-    }, 800); // CSS の transition と合わせる
+    }, 800);
   }, duration);
 }
 
-// ▼ localStorage から読み込み
 let settings = JSON.parse(localStorage.getItem("rss_settings")) || {
   limit: 10,
   sites: JSON.parse(JSON.stringify(defaultSites)),
   theme: 'default'
 };
 
-// ▼ UI に反映
 document.getElementById("limit").value = settings.limit;
 applySavedTheme();
+applySavedProxyBackend();
 
-// ▼ 設定保存
 function saveSettings() {
   localStorage.setItem("rss_settings", JSON.stringify(settings));
 }
@@ -441,21 +404,18 @@ function saveSettings() {
 function applyBulkLimit() {
   const v = Number(document.getElementById("limit").value);
 
-  // デフォルト値を更新
   settings.limit = v;
 
-  // 既存サイトにも適用
   settings.sites.forEach(site => {
     site.limit = v;
   });
 
   saveSettings();
-  main(); // 再描画
+  main();
 }
 document.getElementById("saveSettings").onclick = applyBulkLimit;
 
 function changeTheme(themeName) {
-  // 1. bodyに付いている "theme-" で始まるクラスをすべて抽出して削除する
   const currentClasses = Array.from(document.body.classList);
   currentClasses.forEach(cls => {
     if (cls.startsWith('theme-')) {
@@ -463,29 +423,20 @@ function changeTheme(themeName) {
     }
   });
 
-  // 2. 選択されたテーマが 'default'（青）以外なら、新しいクラスを付与
   if (themeName && themeName !== 'default') {
     document.body.classList.add(themeName);
   }
 
-  // 3. 設定を保存して永続化（既存の保存処理）
   settings.theme = themeName;
   saveSettings();
 }
 
-// ページ読み込み時（main関数や初期化処理）に実行
 function applySavedTheme() {
   const savedTheme = settings.theme || 'default';
   document.getElementById('themeSelect').value = savedTheme;
   changeTheme(savedTheme);
 }
 
-/**
- * 汎用ドロップエリア初期化
- * @param {HTMLElement} area - ドロップエリアの要素
- * @param {Function} onDropData - ドロップ時の処理（引数に data を渡す）
- * @param {Function} canHighlight - ハイライトしてよいか判定する関数
- */
 function setupDropArea(area, onDropData, canHighlight) {
 
   area.addEventListener("dragover", (e) => {
@@ -536,7 +487,6 @@ setupDropArea(
       return;
     }
 
-    // ▼ 失敗時の詳細メッセージ
     switch (result.reason) {
       case "duplicate":
         showToast("このサイトはすでに登録されています");
@@ -558,22 +508,18 @@ setupDropArea(
   (item) => item.kind === "string"
 );
 
-// ▼ サイト追加
 async function addSiteCore(url, name = "") {
   if (!url) return { ok: false, reason: "no-url" };
 
-  // 重複チェック
   if (settings.sites.some(s => s.rss === url)) {
     return { ok: false, reason: "duplicate" };
   }
 
-  // RSS 取得
   const result = await fetchAndValidateRSS(url);
   if (!result.ok) {
     return { ok: false, reason: "fetch-failed" };
   }
 
-  // XML 判定
   const xml = new DOMParser().parseFromString(result.xml, "application/xml");
   const isValid =
     xml.querySelector("item") ||
@@ -584,7 +530,6 @@ async function addSiteCore(url, name = "") {
     return { ok: false, reason: "invalid-rss" };
   }
 
-  // 名前自動取得
   if (!name) {
     name =
       xml.querySelector("title")?.textContent?.trim() ||
@@ -593,7 +538,6 @@ async function addSiteCore(url, name = "") {
       "名称未設定サイト";
   }
 
-  // 追加
   settings.sites.unshift({ name, rss: url, limit: settings.limit });
   saveSettings();
   main();
@@ -617,19 +561,16 @@ document.getElementById("addSite").onclick = async () => {
     return;
   }
 
-  // 成功時
   document.getElementById("newSiteUrl").value = "";
   document.getElementById("newSiteName").value = "";
   showToast(`${result.name}を追加しました`);
 };
 
-// ▼ エクスポート
 document.getElementById("exportSettings").onclick = () => {
   const data = JSON.stringify(settings, null, 2);
   const blob = new Blob([data], { type: "application/json" });
   const url = URL.createObjectURL(blob);
 
-  // ★ 日付を付けたファイル名を生成
   const now = new Date();
   const yyyy = now.getFullYear();
   const mm = String(now.getMonth() + 1).padStart(2, "0");
@@ -647,12 +588,12 @@ document.getElementById("exportSettings").onclick = () => {
   const fileName = newFileName.trim() === "" ? defaultFileName : newFileName.trim();
   const a = document.createElement("a");
   a.href = url;
-  a.download = fileName;   // ★ ここに日付入りファイル名をセット
+  a.download = fileName;
   a.click();
 
   URL.revokeObjectURL(url);
 };
-// ▼ クリックでファイル選択
+
 const importButton = document.getElementById("importButton");
 const importInput = document.getElementById("importSettings");
 importButton.onclick = () => importInput.click();
@@ -666,7 +607,6 @@ function importFromFile(file) {
   reader.onload = () => {
     const text = reader.result.trim();
 
-    // ▼ URL羅列なら例外的に通す
     if (!text.startsWith("{")) {
       const urls = text
         .split(/\r?\n/)
@@ -690,7 +630,6 @@ function importFromFile(file) {
       return;
     }
 
-    // ▼ JSON の場合
     try {
       const imported = JSON.parse(text);
 
@@ -725,19 +664,17 @@ function importFromFile(file) {
   reader.readAsText(file);
 }
 
-// ▼ リセット
 document.getElementById("resetSettings").onclick = () => {
   const ok = confirm("設定を初期化します。よろしいですか？\n（登録したサイトはすべて削除されます）");
   if (!ok) return;
   localStorage.removeItem("rss_settings");
   settings = {
     limit: 10,
-    sites: JSON.parse(JSON.stringify(defaultSites)) // ← 深いコピー
+    sites: JSON.parse(JSON.stringify(defaultSites))
   };
   main();
 };
 
-// ▼ 設定開閉
 const toggleBtn = document.getElementById("toggleSettings");
 const settingsBox = document.getElementById("settingsBox");
 settingsBox.style.display = "none";
@@ -745,19 +682,72 @@ toggleBtn.textContent = "設定を開く";
 toggleBtn.onclick = () => {
   const isOpen = window.getComputedStyle(settingsBox).display !== "none";
 
-  // ▼ 開閉切り替え
   settingsBox.style.display = isOpen ? "none" : "block";
 
-  // ▼ ボタンのテキスト切り替え
   toggleBtn.textContent = isOpen ? "設定を開く" : "設定を閉じる";
 };
 
-// ▼ Cloudflare Worker
+// --- プロキシバックエンド選択（自鯖 / Cloudflare Worker / 自動） ---
+const CLOUDFLARE_PROXY_BASE = "https://rss-proxy.watashigyuudondesu.workers.dev/?url=";
+
+function getProxyBackend() {
+  return settings.proxyBackend || "auto";
+}
+
+function changeProxyBackend(value) {
+  settings.proxyBackend = value;
+  saveSettings();
+  showToast(`プロキシバックエンドを「${value}」に設定しました`);
+}
+
+function applySavedProxyBackend() {
+  const sel = document.getElementById("proxyBackendSelect");
+  if (sel) sel.value = getProxyBackend();
+}
+
+// url を取得する。バックエンド設定に応じて候補URLを返す。
+//   home      … 同一オリジルの /rss-proxy（自鯖 server.js の新プロキシ）
+//   cloudflare… rss-proxy Worker（worker.js）
+//   auto      … 自鯖 → Cloudflare の順にフォールバック
+//                ※ ミラー（github.io）上是非＝自鯖死んだ状態が前提なので
+//                  自鯖の試行をスキップし、最初からCloudflareを使う。
+//                ※ ゲートウェイ配信時は同一オリジル /rss-proxy が
+//                  プロキシWorkerへ直行するため、自鯖が死んでいても成功する。
 async function fetchViaCloudflare(url) {
-  //const api = "http://localhost:8787/?url=";
-  const api = "https://rss-proxy.watashigyuudondesu.workers.dev/?url=";
-  const res = await fetch(api + encodeURIComponent(url));
-  return await res.text();
+  const enc = encodeURIComponent(url);
+  const homeApi = `${location.origin}/rss-proxy?url=${enc}`;
+  const cfApi = CLOUDFLARE_PROXY_BASE + enc;
+
+  const mode = getProxyBackend();
+  const isMirror = location.hostname.endsWith("github.io");
+  const order =
+    mode === "cloudflare" ? [cfApi] :
+    mode === "home" ? [homeApi] :
+    isMirror ? [cfApi] :          // auto かつミラー上 → 最初からCloudflare
+    [homeApi, cfApi];             // auto: 自鯖 → Cloudflare
+
+  for (const api of order) {
+    try {
+      const res = await fetch(api);
+      if (!res.ok) continue;
+      const text = await res.text();
+      // XMLらしく見えるものだけ採用する。
+      // 「<」始まりだけでは不十分で、HTML（200のERRページやindex.html）を
+      // 素通しすると DOMParser が0件扱いになり見出しが消えるため、
+      // RSS/Atom/RDFのシグネチャを明示的に要求する。
+      const t = text.trimStart();
+      const looksLikeFeed =
+        t.startsWith("<") &&
+        !/^<!doctype\s+html/i.test(t) &&
+        /<rss[\s>]|<feed[\s>]|<rdf:rdf|<\?xml/i.test(t.slice(0, 2000));
+      if (looksLikeFeed) return text;
+      // 似てもいない応答 → 次の候補へ
+    } catch (e) {
+      // 通信エラーなら次の候補へ
+    }
+  }
+
+  throw new Error("すべてのプロキシバックエンドが失敗しました");
 }
 
 async function fetchAndValidateRSS(url) {
@@ -780,7 +770,7 @@ async function fetchAndValidateRSS(url) {
 
   return { ok: true, xml: xmlText };
 }
-// ▼ 個別 limit 更新
+
 function updateSiteLimit(index, value) {
   const site = settings.sites[index];
 
@@ -797,7 +787,6 @@ function updateSiteLimit(index, value) {
   main();
 }
 
-// タイトル編集ボタンから直接呼ばれる関数
 function editTitle(index) {
   const site = settings.sites[index];
   if (!site) return;
@@ -807,13 +796,10 @@ function editTitle(index) {
   if (newTitle && newTitle.trim() !== "") {
     site.name = newTitle.trim();
     saveSettings();
-    main(); // 再描画して反映
+    main();
   }
 }
 
-/* ============================
-   マウスドラッグ並び替え
-============================ */
 function enableMouseSort(container, onSorted) {
   let dragging = null;
   let placeholder = document.createElement("div");
@@ -823,7 +809,6 @@ function enableMouseSort(container, onSorted) {
   let offsetY = 0;
 
   container.onpointerdown = e => {
-    // すでに他の指でドラッグ中、またはボタン・入力欄の上なら無視
     if (dragging) return;
     const ignoreSelectors = [".deleteBtn", ".limitInput", ".customSpinner", ".customSpinner *", ".edit-title", ".edit-title *"];
     if (ignoreSelectors.some(sel => e.target.matches(sel))) return;
@@ -831,33 +816,27 @@ function enableMouseSort(container, onSorted) {
     const target = e.target.closest(".draggable");
     if (!target) return;
 
-    // 即座にドラッグ開始
     dragging = target;
     dragging.setPointerCapture(e.pointerId);
 
-    // テキスト選択を禁止するクラスを付与
     document.body.classList.add("sorting-active");
 
     const rect = dragging.getBoundingClientRect();
     const scrollX = window.pageXOffset || document.documentElement.scrollLeft;
     const scrollY = window.pageYOffset || document.documentElement.scrollTop;
 
-    // 掴んだ場所のオフセットを計算
     offsetX = e.pageX - (rect.left + scrollX);
     offsetY = e.pageY - (rect.top + scrollY);
 
-    // プレースホルダーの準備
     placeholder.style.height = rect.height + "px";
     placeholder.style.width = rect.width + "px";
     placeholder.style.marginBottom = window.getComputedStyle(dragging).marginBottom;
 
-    // ドラッグ中のスタイル設定
     dragging.classList.add("dragging");
     dragging.style.position = "absolute";
     dragging.style.width = rect.width + "px";
     dragging.style.zIndex = "1000";
     
-    // 即座に位置を反映
     dragging.style.left = (e.pageX - offsetX) + "px";
     dragging.style.top = (e.pageY - offsetY) + "px";
 
@@ -903,17 +882,13 @@ function enableMouseSort(container, onSorted) {
     document.addEventListener("pointerup", up);
   };
 }
-/* ============================
-   並び替えモード
-============================ */
+
 let sortMode = false;
 document.getElementById("toggleSort").onclick = () => {
   sortMode = !sortMode;
   main();
 };
-/* ============================
-   並び替えモードの描画
-============================ */
+
 function renderSortMode() {
   const box = document.getElementById("sites");
   box.innerHTML = "<h2>サイトの順番を変更</h2>";
@@ -926,7 +901,6 @@ function renderSortMode() {
     row.className = "draggable";
     row.dataset.index = i;
 
-    // ✎ボタンに onclick="editTitle(${i})" を追加
     const editBtnHtml = `<button class="edit-title" onclick="editTitle(${i})">✎</button>`;
 
     if (s.error) {
@@ -964,7 +938,7 @@ function renderSortMode() {
     items.forEach((item, idx) => item.dataset.index = idx);
   });
 }
-// ▼ RSS 読み込み
+
 async function loadLatest(site, index) {
   const result = await fetchAndValidateRSS(site.rss);
 
@@ -991,7 +965,6 @@ async function loadLatest(site, index) {
     ...xml.getElementsByTagName("entry")
   ];
 
-  // RDF の場合
   if (items.length === 0) {
     const links = [...xml.getElementsByTagName("rdf:li")].map(li =>
       li.getAttribute("rdf:resource")
@@ -1024,7 +997,6 @@ async function loadLatest(site, index) {
     });
   }
 
-  // ★ サイトの最大件数を取得
   const limit = applyLimitBounds(site, items);
 
   const limitedItems = items.slice(0, limit);
@@ -1076,7 +1048,6 @@ function applyLimitBounds(site, items) {
   return site.limit;
 }
 
-// ▼ サイト削除
 function deleteSite(index) {
   settings.sites.splice(index, 1);
   saveSettings();
@@ -1103,8 +1074,6 @@ function attachCustomSpinnerEvents() {
   });
 }
 
-
-// ▼ メイン
 async function main() {
   const btn = document.getElementById("toggleSort");
   if (sortMode) {
