@@ -401,6 +401,19 @@ function saveSettings() {
   localStorage.setItem("rss_settings", JSON.stringify(settings));
 }
 
+// --- 表示スナップショット（F5時の空白をなくす） ---
+function snapshotKey(rss) {
+  return "rss_snapshot::" + rss;
+}
+
+function saveSnapshot(rss, html) {
+  try { localStorage.setItem(snapshotKey(rss), html); } catch (e) { }
+}
+
+function loadSnapshot(rss) {
+  try { return localStorage.getItem(snapshotKey(rss)); } catch (e) { return null; }
+}
+
 function applyBulkLimit() {
   const v = Number(document.getElementById("limit").value);
 
@@ -773,18 +786,20 @@ async function fetchAndValidateRSS(url) {
 
 function updateSiteLimit(index, value) {
   const site = settings.sites[index];
+  if (!site) return;
 
   const min = 1;
-  const max = site._maxItems ?? site.limit ?? 1;
+  const max = Math.max(1, site._maxItems ?? site.limit ?? 1);
 
   let v = Number(value);
+  if (!Number.isFinite(v)) v = min;
   if (v < min) v = min;
   if (v > max) v = max;
 
   site.limit = v;
 
-  localStorage.setItem("rss_settings", JSON.stringify(settings));
-  main();
+  saveSettings();
+  rerenderSite(index); // 全サイト再フェッチせず、このサイトだけキャッシュから再描画
 }
 
 function editTitle(index) {
@@ -944,6 +959,10 @@ async function loadLatest(site, index) {
 
   if (!result.ok) {
     site.error = true;
+    // 前回の結果（スナップショット）があれば、エラーカードではなく
+    // 古い表示を維持する
+    const snap = loadSnapshot(site.rss);
+    if (snap) return snap;
     return `
       <div class="site">
         <div class="siteHeader">
@@ -997,6 +1016,16 @@ async function loadLatest(site, index) {
     });
   }
 
+  // 再フェッチなし再描画用のキャッシュ（非列挙: 設定JSON/localStorageに含めない）
+  Object.defineProperty(site, "_itemsCache", {
+    value: items, enumerable: false, writable: true, configurable: true
+  });
+  const html = buildSiteCardHtml(site, items, index);
+  return html;
+}
+
+// items からサイトカードHTMLを構築（loadLatest と rerenderSite で共通）
+function buildSiteCardHtml(site, items, index) {
   const limit = applyLimitBounds(site, items);
 
   const limitedItems = items.slice(0, limit);
@@ -1033,44 +1062,97 @@ async function loadLatest(site, index) {
   }
 
   html += `</ul></div>`;
+  saveSnapshot(site.rss, html); // 次回F5用に保存
   return html;
 }
 
 function applyLimitBounds(site, items) {
   const maxItems = items.length;
 
-  if (site.limit > maxItems) {
-    site.limit = maxItems;
-    saveSettings();
+  // 0件（取得失敗・解析失敗）のとき limit を 0 に潰さない。
+  // 前回値を維持し、次回正常取得時に復元する。
+  if (maxItems === 0) {
+    return site.limit || site._lastGoodLimit || settings.limit || 10;
   }
 
+  // 現在0なら、最後に正常だった値へ復元
+  if (!(site.limit > 0)) {
+    site.limit = site._lastGoodLimit || settings.limit || 10;
+  }
+
+  if (site.limit > maxItems) {
+    site.limit = maxItems;
+  }
+
+  site._lastGoodLimit = site.limit;
   site._maxItems = maxItems;
+  saveSettings();
   return site.limit;
 }
 
 function deleteSite(index) {
+  const site = settings.sites[index];
+  if (site) {
+    try { localStorage.removeItem(snapshotKey(site.rss)); } catch (e) { }
+  }
   settings.sites.splice(index, 1);
   saveSettings();
   main();
 }
+
+// 特定サイトのみキャッシュから再描画（再フェッチなし）。
+// 表示数変更の即時反映に使用。スロットが無い（並び替えモード等）では何もしない。
+function rerenderSite(index) {
+  const site = settings.sites[index];
+  if (!site) return;
+  const slot = document.getElementById(`site-slot-${index}`);
+  if (!slot) return;
+  if (site._itemsCache) {
+    slot.innerHTML = buildSiteCardHtml(site, site._itemsCache, index);
+  } else {
+    const snap = loadSnapshot(site.rss);
+    if (snap) slot.innerHTML = snap;
+  }
+}
+
+// スロット内の表示数入力欄を現在の設定値に揃える
+// （スナップショットは古いlimitを持つため、描画後に合わせるのが安全）
+function syncSlotInputs(slot, site) {
+  if (!slot) return;
+  slot.querySelectorAll(".limitInput").forEach(i => {
+    i.value = site.limit;
+    if (site._maxItems) i.max = Math.max(1, site._maxItems);
+  });
+}
+
+// ▲▼スピナー: イベント委譲で「グローバル1個」のリスナーのみ使う。
+// 以前はサイト更新のたびに全ボタンへaddEventListenerし直しており、
+// リスナー蓄積で1クリックが減算/加算を多重実行（一気に最大や1へ飛ぶ）していた。
+let _spinnerDelegated = false;
 function attachCustomSpinnerEvents() {
-  document.querySelectorAll(".customSpinner button").forEach(btn => {
-    btn.addEventListener("click", e => {
-      const dir = e.target.dataset.dir;
-      const wrapper = e.target.closest(".numberWrapper");
-      const input = wrapper.querySelector(".limitInput");
+  if (_spinnerDelegated) return;
+  _spinnerDelegated = true;
 
-      const min = Number(input.min) || 1;
-      const max = Number(input.max) || Infinity;
+  document.addEventListener("click", e => {
+    const btn = e.target.closest?.(".customSpinner button");
+    if (!btn) return;
 
-      let val = Number(input.value);
+    const dir = btn.dataset.dir;
+    const wrapper = btn.closest(".numberWrapper");
+    const input = wrapper?.querySelector(".limitInput");
+    if (!input) return;
 
-      if (dir === "up") val = Math.min(val + 1, max);
-      if (dir === "down") val = Math.max(val - 1, min);
+    const min = Number(input.min) || 1;
+    const max = Number(input.max) || Infinity;
 
-      input.value = val;
-      input.dispatchEvent(new Event("change"));
-    });
+    let val = Number(input.value);
+    if (!Number.isFinite(val)) val = min;
+
+    if (dir === "up") val = Math.min(val + 1, max);
+    if (dir === "down") val = Math.max(val - 1, min);
+
+    input.value = val;
+    input.dispatchEvent(new Event("change"));
   });
 }
 
@@ -1083,12 +1165,38 @@ async function main() {
     return;
   }
   btn.textContent = "並び替えリスト表示";
-  const results = await Promise.all(
-    settings.sites.map((site, index) => loadLatest(site, index))
-  );
 
-  document.getElementById("sites").innerHTML = results.join("");
+  const sitesBox = document.getElementById("sites");
+  sitesBox.innerHTML = "";
+
+  // 1) 前回スナップショットを即時描画（F5時の空白区間をなくす）
+  settings.sites.forEach((site, index) => {
+    const slot = document.createElement("div");
+    slot.id = `site-slot-${index}`;
+    const snap = loadSnapshot(site.rss);
+    if (snap) {
+      slot.innerHTML = snap;
+      syncSlotInputs(slot, site); // スナップショットの古い表示数を現設定に揃える
+    }
+    sitesBox.appendChild(slot);
+  });
   attachCustomSpinnerEvents();
+
+  // 2) 各サイトは取得完了次第、個別に差し替え
+  //    （従来は Promise.all で「一番遅いサイト」まで全件空白だった）
+  settings.sites.forEach(async (site, index) => {
+    try {
+      const html = await loadLatest(site, index);
+      const slot = document.getElementById(`site-slot-${index}`);
+      if (slot) {
+        slot.innerHTML = html;
+        syncSlotInputs(slot, site);
+        attachCustomSpinnerEvents();
+      }
+    } catch (e) {
+      // 失敗時はスナップショットを維持
+    }
+  });
 }
 main();
 </script>
